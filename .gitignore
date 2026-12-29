@@ -1,0 +1,12 @@
+build/
+output/
+*.3dsx
+*.3ds
+*.cia
+*.elf
+*.shbin
+*.t3x
+*.smdh
+*.bnr
+
+.DS_Store

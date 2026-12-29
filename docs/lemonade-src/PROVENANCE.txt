@@ -1,0 +1,15 @@
+Lemonade asset generation (host cortana, REST /api/v1/images/generations)
+Model: Flux-2-Klein-4B-TheNoise
+Icon source: icon-source.png 1024x1024 seed=101 prompt="cute yellow round arcade character with a pink bow..."
+  -> meta/icon.png 48x48 via ffmpeg scale=lanczos
+Banner source: banner-source.png 1024x512 seed=202 prompt="retro arcade banner scene, cute yellow character with pink bow..."
+  -> meta/banner.png 256x128 via ffmpeg scale+crop
+banner.wav: scripts/generate_banner_wav.py (original chiptune, procedural)
+
+Update (rev. banner/icon v2):
+Diorama source: diorama-source.png 1024x512 seed=777 prompt="isometric 3D voxel diorama miniature of the Ms Pac-Man arcade maze..."
+  -> meta/banner.png 256x128 (full-frame scale; source already 2:1)
+Icon candidate A: icon-a-source.png 1024x1024 seed=303 glossy 3D render -> SELECTED
+Icon candidate B: icon-b-source.png 1024x1024 seed=404 retro pixel art -> rejected (character reads poorly at 48px)
+  -> meta/icon.png 48x48 from candidate A; resized candidates kept as icon-a-48.png / icon-b-48.png
+Model for all: Flux-2-Klein-4B-TheNoise via http://cortana:13305/api/v1/images/generations
