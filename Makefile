@@ -69,14 +69,22 @@ OUT_CIA   := $(OUTPUT_DIR)/$(TARGET).cia
 #---------------------------------------------------------------------------------
 # Top-level targets (3DS + WebAssembly)
 #---------------------------------------------------------------------------------
+HOST_OS         := $(shell uname -s)
 EMSDK_LOCAL     := /Volumes/Users/ruisantos/Sandboxes/.tools/emsdk
-EMXX            ?= $(shell command -v em++ 2>/dev/null || echo $(EMSDK_LOCAL)/upstream/emscripten/em++)
+ifeq ($(HOST_OS),Linux)
+EMXX            ?= $(shell command -v em++ 2>/dev/null || ([ -x "$(EMSDK_LOCAL)/upstream/emscripten/em++" ] && echo $(EMSDK_LOCAL)/upstream/emscripten/em++))
+else
+EMXX            ?= $(shell command -v em++ 2>/dev/null)
+endif
 WEB_DIST        := web/dist
 WEB_PORT        ?= 8080
 WEB_CORE_CPPS   := $(SOURCES)/world.cpp $(SOURCES)/player.cpp $(SOURCES)/voxel_mesh.cpp \
                    $(SOURCES)/models.cpp $(SOURCES)/scene_renderer.cpp
 WEB_PLAT_CPPS   := web/gfx_webgl2.cpp web/audio_web.cpp web/main_web.cpp
 WEB_HEADERS     := $(wildcard $(SOURCES)/*.hpp)
+WEB_STATIC_SRC  := web/index.html web/style.css web/app.js web/favicon.svg
+WEB_STATIC_DST  := $(patsubst web/%,$(WEB_DIST)/%,$(WEB_STATIC_SRC))
+WEB_OUT_JS      := $(WEB_DIST)/$(TARGET).js
 WEB_FLAGS       := -O2 -std=gnu++17 -fno-rtti -fno-exceptions -Wall -Wextra -Wno-unused-parameter -I$(CURDIR)/$(INCLUDES) \
                    -sUSE_WEBGL2=1 -sFULL_ES3=1 -sALLOW_MEMORY_GROWTH=1 -sENVIRONMENT=web \
                    -sEXPORTED_RUNTIME_METHODS='["cwrap"]'
@@ -96,18 +104,31 @@ all: 3ds
 	@ls -lh $(OUT_3DSX) $(OUT_3DS) $(OUT_CIA)
 	@echo "=========================================="
 
-web: $(WEB_CORE_CPPS) $(WEB_PLAT_CPPS) $(WEB_HEADERS) web/index.html web/style.css web/app.js web/favicon.svg
+$(WEB_OUT_JS): $(WEB_CORE_CPPS) $(WEB_PLAT_CPPS) $(WEB_HEADERS)
+	@if [ -z "$(EMXX)" ] || { ! command -v "$(EMXX)" >/dev/null 2>&1 && [ ! -x "$(EMXX)" ]; }; then \
+		echo "Error: em++ not found for $(HOST_OS). Install Emscripten (e.g. 'brew install emscripten') or build web/dist inside the Linux sandbox."; \
+		exit 1; \
+	fi
 	@mkdir -p $(WEB_DIST)
-	@echo "[WASM] Compiling unified C++17 engine + WebGL2 + WebAudio -> $(WEB_DIST)/$(TARGET).js"
+	@echo "[WASM] Compiling unified C++17 engine + WebGL2 + WebAudio -> $(WEB_OUT_JS)"
+ifeq ($(HOST_OS),Linux)
 	@if [ -d "$(EMSDK_LOCAL)" ]; then \
 		mkdir -p /Volumes/Users/ruisantos/Sandboxes/.tools/tmp /Volumes/Users/ruisantos/Sandboxes/.tools/em_cache; \
 		TMPDIR=$${TMPDIR:-/Volumes/Users/ruisantos/Sandboxes/.tools/tmp} \
 		EM_CACHE=$${EM_CACHE:-/Volumes/Users/ruisantos/Sandboxes/.tools/em_cache} \
-		$(EMXX) $(WEB_FLAGS) $(WEB_CORE_CPPS) $(WEB_PLAT_CPPS) -o $(WEB_DIST)/$(TARGET).js; \
+		$(EMXX) $(WEB_FLAGS) $(WEB_CORE_CPPS) $(WEB_PLAT_CPPS) -o $(WEB_OUT_JS); \
 	else \
-		$(EMXX) $(WEB_FLAGS) $(WEB_CORE_CPPS) $(WEB_PLAT_CPPS) -o $(WEB_DIST)/$(TARGET).js; \
+		$(EMXX) $(WEB_FLAGS) $(WEB_CORE_CPPS) $(WEB_PLAT_CPPS) -o $(WEB_OUT_JS); \
 	fi
-	@cp web/index.html web/style.css web/app.js web/favicon.svg $(WEB_DIST)/
+else
+	@$(EMXX) $(WEB_FLAGS) $(WEB_CORE_CPPS) $(WEB_PLAT_CPPS) -o $(WEB_OUT_JS)
+endif
+
+$(WEB_DIST)/%: web/%
+	@mkdir -p $(WEB_DIST)
+	@cp $< $@
+
+web: $(WEB_OUT_JS) $(WEB_STATIC_DST)
 	@echo "=========================================="
 	@echo "WEB WASM BUILD COMPLETE:"
 	@ls -lh $(WEB_DIST)/
