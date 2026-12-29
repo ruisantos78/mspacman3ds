@@ -1,6 +1,5 @@
 #include "models.hpp"
 #include "types.hpp"
-#include <3ds.h>
 #include <cmath>
 
 namespace {

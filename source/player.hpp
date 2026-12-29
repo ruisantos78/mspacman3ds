@@ -2,7 +2,7 @@
 #include <cstdint>
 #include "types.hpp"
 
-struct World;
+class World;
 
 struct Player {
     // Continuous world position (metres, maze origin at col0/row0 corner)

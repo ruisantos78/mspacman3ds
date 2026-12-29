@@ -14,6 +14,9 @@ struct Vtx3D {
 struct VboMesh {
     Vtx3D* vbo = nullptr;
     uint32_t vertexCount = 0;
+#ifndef __3DS__
+    uint32_t gpuHandle = 0;
+#endif
 
     bool valid() const { return vbo != nullptr && vertexCount > 0; }
     void destroy();
