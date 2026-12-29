@@ -15,6 +15,24 @@ A unified C++17 **voxel** port of **Ms. Pac-Man** targeting both **Nintendo 3DS*
 
 ---
 
+## 📸 Nintendo 3DS Screenshots
+
+Real-hardware captures running on Nintendo 3DS:
+
+### Top Screen (3D Gameplay)
+
+| Maze Corridor | Ghost House & Ghosts |
+|:-------------:|:--------------------:|
+| ![Ms Pac-Man navigating the voxel maze corridor](docs/screenshots/3ds-maze-corridor.png) | ![Ms Pac-Man approaching Blinky, Inky, Pinky and Clyde near the ghost house](docs/screenshots/3ds-ghost-house.png) |
+
+### Bottom Screen (Menus)
+
+| Main Menu | Pause Menu |
+|:---------:|:----------:|
+| ![Interactive main menu on the bottom screen](docs/screenshots/3ds-main-menu.png) | ![Interactive pause menu on the bottom screen](docs/screenshots/3ds-pause-menu.png) |
+
+---
+
 ## ✨ Features
 
 - **Single shared C++17 engine**: maze rules, ghost AI, voxel models, chase-camera 3D scene renderer, and procedural audio synthesis compile identically for Nintendo 3DS and WebAssembly
@@ -98,7 +116,7 @@ web/      WebAssembly backend (gfx_webgl2, audio_web, main_web) + HTML/CSS/JS ar
 .github/  GitHub Pages workflow for the WebAssembly build
 scripts/  Maze generator + banner.wav synth
 meta/     HOME icon (48x48), banner (256x128) and banner audio — original Ms Pac-Man assets
-docs/     Lemonade asset provenance + sources
+docs/     Lemonade asset provenance + sources, and real-hardware 3DS screenshots (docs/screenshots/)
 ```
 
 See `AGENTS.md` for technical architecture and `TODO.md` for the development log.
