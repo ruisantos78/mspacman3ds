@@ -1,13 +1,33 @@
 #include "voxel_mesh.hpp"
+#ifdef __3DS__
 #include <3ds.h>
+#else
+#include <cstdlib>
+#endif
 #include <cstring>
 #include <cmath>
 #include <unordered_set>
 #include <algorithm>
 
+static inline Vtx3D* allocMeshVerts(uint32_t count) {
+#ifdef __3DS__
+    return (Vtx3D*)linearAlloc(count * sizeof(Vtx3D));
+#else
+    return (Vtx3D*)std::malloc(count * sizeof(Vtx3D));
+#endif
+}
+
+static inline void freeMeshVerts(Vtx3D* ptr) {
+#ifdef __3DS__
+    linearFree(ptr);
+#else
+    std::free(ptr);
+#endif
+}
+
 void VboMesh::destroy() {
     if (vbo) {
-        linearFree(vbo);
+        freeMeshVerts(vbo);
         vbo = nullptr;
     }
     vertexCount = 0;
@@ -116,7 +136,7 @@ VboMesh VoxelBuilder::build(float voxelSize, int centerMode) {
     if (exposedFaces == 0) return out;
 
     uint32_t vCount = exposedFaces * 6;
-    Vtx3D* buf = (Vtx3D*)linearAlloc(vCount * sizeof(Vtx3D));
+    Vtx3D* buf = allocMeshVerts(vCount);
     if (!buf) return out;
 
     uint32_t idx = 0;
@@ -162,7 +182,7 @@ VboMesh buildUnitBoxMesh() {
 
 VboMesh buildUnitPlaneMesh() {
     VboMesh out;
-    Vtx3D* buf = (Vtx3D*)linearAlloc(6 * sizeof(Vtx3D));
+    Vtx3D* buf = allocMeshVerts(6);
     if (!buf) return out;
     const float coords[6][3] = {
         {-0.5f, 0.0f, -0.5f},
@@ -193,7 +213,7 @@ VboMesh buildUnitConeMesh(int segments) {
     VboMesh out;
     if (segments < 3) segments = 6;
     uint32_t vCount = (uint32_t)(segments * 6); // side + base
-    Vtx3D* buf = (Vtx3D*)linearAlloc(vCount * sizeof(Vtx3D));
+    Vtx3D* buf = allocMeshVerts(vCount);
     if (!buf) return out;
     uint32_t idx = 0;
     const float tau = 6.28318530718f;
